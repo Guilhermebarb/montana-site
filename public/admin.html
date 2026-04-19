@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel — Montana Residencial</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#4A6880;--blue-dark:#2E4A5F;--blue-mid:#6A8FA8;--blue-light:#A8BFD0;--blue-pale:#DDE8F0;
+  --bg:#F5F3F0;--bg2:#EDEAE6;--white:#fff;
+  --text:#1C2B38;--muted:#5A7080;--dim:#9AAAB8;
+  --border:rgba(74,104,128,0.18);--border2:rgba(74,104,128,0.32);
+  --red:#C0392B;--red-pale:#FDF0EE;--red-border:#E8A89A;
+  --green:#2E7D5E;--green-pale:#E8F5EF;--green-border:#A8D5BF;
+  --shadow:0 2px 16px rgba(44,74,95,0.09);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;min-height:100vh;}
+
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;}
+.login-box{background:var(--white);border:1px solid var(--border);box-shadow:var(--shadow);padding:52px 48px;width:100%;max-width:420px;}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo img{height:52px;object-fit:contain;}
+.login-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;text-align:center;margin-bottom:6px;}
+.login-sub{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--dim);text-align:center;margin-bottom:32px;}
+.login-err{background:var(--red-pale);border:1px solid var(--red-border);color:var(--red);font-size:12px;padding:10px 14px;margin-bottom:16px;display:none;}
+.login-err.show{display:block;}
+
+#app{display:none;min-height:100vh;}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:240px;background:var(--blue-dark);z-index:50;display:flex;flex-direction:column;}
+.sidebar-logo{padding:24px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sidebar-logo img{height:40px;object-fit:contain;filter:brightness(0) invert(1);opacity:0.9;}
+.sidebar-user{padding:14px 24px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;color:rgba(255,255,255,0.4);}
+.sidebar-user strong{display:block;color:rgba(255,255,255,0.85);font-weight:400;font-size:13px;margin-bottom:2px;}
+nav.sidebar-nav{padding:12px 0;flex:1;overflow-y:auto;}
+.nav-section{font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:12px 24px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 24px;font-size:13px;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.2s;border-left:2px solid transparent;background:none;width:100%;text-align:left;font-family:'Jost',sans-serif;font-weight:300;}
+.nav-item:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.05);}
+.nav-item.active{color:#fff;background:rgba(255,255,255,0.08);border-left-color:var(--blue-light);}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:0.7;}
+.nav-item.active svg{opacity:1;}
+.sidebar-bottom{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:8px;}
+.btn-site{display:block;text-align:center;text-decoration:none;padding:9px;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;transition:all 0.2s;font-family:'Jost',sans-serif;}
+.btn-site:hover{border-color:rgba(255,255,255,0.5);color:#fff;}
+.btn-logout{width:100%;background:transparent;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.4);padding:9px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.btn-logout:hover{border-color:rgba(255,255,255,0.35);color:rgba(255,255,255,0.8);}
+
+.main{margin-left:240px;padding:40px 48px;min-height:100vh;}
+.page{display:none;}.page.active{display:block;}
+.page-header{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.page-header h1{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;}
+.page-header p{font-size:13px;color:var(--muted);margin-top:4px;}
+
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px;}
+.dash-card{background:var(--white);border:1px solid var(--border);padding:22px;box-shadow:var(--shadow);}
+.dash-num{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:var(--blue);line-height:1;}
+.dash-label{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--dim);margin-top:6px;}
+
+.form-section{background:var(--white);border:1px solid var(--border);padding:28px;margin-bottom:20px;box-shadow:var(--shadow);}
+.form-section-title{font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--blue-mid);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.fgroup{margin-bottom:16px;}
+.fgroup label{display:block;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--dim);margin-bottom:6px;}
+.fgroup input,.fgroup select,.fgroup textarea{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:10px 13px;font-family:'Jost',sans-serif;font-size:14px;font-weight:300;outline:none;transition:border-color 0.25s;-webkit-appearance:none;}
+.fgroup input:focus,.fgroup select:focus,.fgroup textarea:focus{border-color:var(--blue);}
+.fgroup textarea{resize:vertical;min-height:90px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+.btn{padding:10px 22px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:all 0.25s;border:none;}
+.btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:var(--blue-dark);}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--muted);}.btn-outline:hover{border-color:var(--blue);color:var(--blue);}
+.btn-red{background:transparent;border:1px solid var(--red-border);color:var(--red);padding:6px 12px;font-size:10px;}.btn-red:hover{background:var(--red-pale);}
+.btn-row{display:flex;gap:10px;align-items:center;margin-top:6px;}
+
+.table-wrap{background:var(--white);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px;}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);}
+.table-title{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--blue-mid);}
+table{width:100%;border-collapse:collapse;}
+th{font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--dim);padding:11px 18px;text-align:left;border-bottom:1px solid var(--border);font-weight:400;}
+td{padding:13px 18px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg);}
+.badge{display:inline-block;font-size:9px;letter-spacing:0.16em;text-transform:uppercase;padding:3px 8px;border:1px solid;}
+.badge-blue{color:var(--blue);border-color:var(--blue-light);background:var(--blue-pale);}
+.badge-red{color:var(--red);border-color:var(--red-border);background:var(--red-pale);}
+.badge-green{color:var(--green);border-color:var(--green-border);background:var(--green-pale);}
+
+.img-cfg-preview{width:100%;aspect-ratio:16/9;background:var(--bg2);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:11px;}
+.img-cfg-preview img{width:100%;height:100%;object-fit:cover;}
+/* GALERIA */
+.gal-grid-admin{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;}
+.gal-item{position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--border);}
+.gal-item img{width:100%;height:100%;object-fit:cover;}
+.gal-overlay{position:absolute;inset:0;background:rgba(28,43,56,0.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.25s;}
+.gal-item:hover .gal-overlay{opacity:1;}
+.gal-caption{position:absolute;bottom:0;left:0;right:0;padding:6px 10px;background:rgba(28,43,56,0.7);font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gal-album-admin{border:1px solid var(--border);margin-bottom:10px;}
+.gal-album-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;background:var(--bg2);user-select:none;}
+.gal-album-header:hover{background:var(--blue-pale);}
+.gal-album-toggle{font-size:11px;color:var(--muted);}
+.gal-album-fotos{padding:0 12px 12px;}
+.drop-zone{border:2px dashed var(--border2);padding:44px 24px;text-align:center;cursor:pointer;background:var(--bg);transition:all 0.25s;margin-bottom:16px;border-radius:2px;}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--blue);background:var(--blue-pale);}
+.drop-zone-icon{font-size:32px;margin-bottom:10px;}
+.drop-zone p{font-size:13px;color:var(--muted);margin-bottom:4px;}
+.drop-zone small{font-size:11px;color:var(--dim);}
+
+.toast{position:fixed;bottom:28px;right:28px;background:var(--blue-dark);color:#fff;padding:13px 22px;font-size:13px;box-shadow:var(--shadow);transform:translateY(60px);opacity:0;transition:all 0.3s;z-index:999;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:var(--green);}
+.toast.error{background:var(--red);}
+
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(28,43,56,0.4);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--white);border:1px solid var(--border);padding:32px;max-width:360px;width:100%;text-align:center;box-shadow:var(--shadow);}
+.confirm-box h3{font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:8px;}
+.confirm-box p{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+.loading{text-align:center;padding:40px;color:var(--dim);font-size:13px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <img src="/uploads/../public/../" onerror="this.style.display='none'" style="display:none">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--blue);text-align:center;letter-spacing:0.08em;">Montana</div>
+      <div style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--dim);text-align:center;margin-top:2px;">Residencial</div>
+    </div>
+    <div class="login-title" style="margin-top:20px;">Painel Administrativo</div>
+    <div class="login-sub">Acesso restrito</div>
+    <div class="login-err" id="login-err">Usuário ou senha incorretos.</div>
+    <div class="fgroup"><label>Usuário</label><input type="text" id="l-user" placeholder="seu usuário" autocomplete="username"></div>
+    <div class="fgroup"><label>Senha</label><input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn btn-blue" style="width:100%;padding:14px;margin-top:8px;" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:rgba(255,255,255,0.9);letter-spacing:0.1em;">Montana</div>
+      <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-top:2px;">Residencial</div>
+    </div>
+    <div class="sidebar-user"><strong id="sb-user">—</strong>Administrador</div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Painel</div>
+      <button class="nav-item active" onclick="goTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
+      </button>
+      <div class="nav-section">Conteúdo</div>
+      <button class="nav-item" onclick="goTo('avisos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"/></svg>Avisos
+      </button>
+      <button class="nav-item" onclick="goTo('galeria')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>Galeria
+      </button>
+      <button class="nav-item" onclick="goTo('documentos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>Documentos
+      </button>
+      <div class="nav-section">Configurações</div>
+      <button class="nav-item" onclick="goTo('administracao')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>Administração
+      </button>
+      <button class="nav-item" onclick="goTo('usuarios')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round"/></svg>Usuários
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="/" target="_blank" class="btn-site">Ver Site →</a>
+      <button class="btn-logout" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header"><h1>Dashboard</h1><p>Visão geral do conteúdo</p></div>
+      <div class="dash-grid">
+        <div class="dash-card"><div class="dash-num" id="d-avisos">—</div><div class="dash-label">Avisos</div></div>
+        <div class="dash-card"><div class="dash-num" id="d-docs">—</div><div class="dash-label">Documentos</div></div>
+        <div class="dash-card"><div class="dash-num" id="d-fotos">—</div><div class="dash-label">Fotos</div></div>
+        <div class="dash-card"><div class="dash-num" id="d-users">—</div><div class="dash-label">Usuários</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">Últimos Avisos</div><button class="btn btn-blue" onclick="goTo('avisos')">Gerenciar</button></div>
+        <table><thead><tr><th>Título</th><th>Categoria</th><th>Data</th></tr></thead><tbody id="dash-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- AVISOS -->
+    <div class="page" id="page-avisos">
+      <div class="page-header"><h1>Avisos</h1><p>Gerencie os comunicados exibidos no site</p></div>
+      <div class="form-section">
+        <div class="form-section-title" id="av-form-title">Novo Aviso</div>
+        <input type="hidden" id="av-id">
+        <div class="frow">
+          <div class="fgroup"><label>Título</label><input type="text" id="av-titulo" placeholder="Título do aviso"></div>
+          <div class="fgroup"><label>Categoria</label>
+            <select id="av-badge"><option>Avisos</option><option>Obras</option><option>Assembleia</option><option>Normas</option><option>Informativo</option><option>Votação em Aberto</option><option>Urgente</option></select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fgroup"><label>Data</label><input type="date" id="av-data"></div>
+          <div class="fgroup"><label>Destaque (card grande)</label><select id="av-destaque"><option value="0">Não</option><option value="1">Sim</option></select></div>
+        </div>
+        <div class="fgroup"><label>Resumo (exibido no card)</label><input type="text" id="av-resumo" placeholder="Breve descrição..."></div>
+        <div class="fgroup"><label>Conteúdo completo (modal)</label><textarea id="av-conteudo" rows="5" placeholder="Texto completo..."></textarea></div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="salvarAviso()">Salvar</button>
+          <button class="btn btn-outline" onclick="resetAviso()">Cancelar</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">Avisos publicados</div></div>
+        <table><thead><tr><th>Título</th><th>Categoria</th><th>Data</th><th>Destaque</th><th>Ações</th></tr></thead><tbody id="av-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- GALERIA -->
+    <div class="page" id="page-galeria">
+      <div class="page-header"><h1>Galeria</h1><p>Gerencie as fotos exibidas no site</p></div>
+      <div class="form-section">
+        <div class="form-section-title">Adicionar Fotos</div>
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('gal-file').click()">
+          <div class="drop-zone-icon">📷</div>
+          <p>Clique para selecionar ou arraste as fotos aqui</p>
+          <small>JPG, PNG, WEBP · Múltiplos arquivos · Máx 20MB cada</small>
+          <input type="file" id="gal-file" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)">
+        </div>
+        <div id="preview-area" style="display:none;margin-bottom:16px;">
+          <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--blue-mid);margin-bottom:10px;" id="preview-count"></div>
+          <div id="preview-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:14px;"></div>
+        </div>
+        <div class="frow">
+          <div class="fgroup"><label>Álbum (assunto)</label><input type="text" id="gal-assunto" placeholder="Ex: Piscina, Área de Lazer, Festa Junina…"></div>
+          <div class="fgroup"><label>Legenda das fotos (opcional)</label><input type="text" id="gal-legenda" placeholder="Ex: Inauguração da Piscina"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="uploadFotos()">Enviar Fotos</button>
+          <span id="upload-status" style="font-size:12px;color:var(--muted);"></span>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Fotos na Galeria</div>
+        <div class="gal-grid-admin" id="gal-grid"><div class="loading">Carregando...</div></div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTOS -->
+    <div class="page" id="page-documentos">
+      <div class="page-header"><h1>Documentos</h1><p>Gerencie os arquivos disponíveis para download</p></div>
+      <div class="form-section">
+        <div class="form-section-title" id="doc-form-title">Novo Documento</div>
+        <input type="hidden" id="doc-id">
+        <div class="frow">
+          <div class="fgroup"><label>Nome do documento</label><input type="text" id="doc-nome" placeholder="Ex: Manual de Boas-Vindas"></div>
+          <div class="fgroup"><label>Categoria</label>
+            <select id="doc-cat"><option>Documentos Essenciais</option><option>Plantas e Vagas</option><option>Informativos Impressos</option></select>
+          </div>
+        </div>
+        <div class="fgroup"><label>Arquivo PDF</label><input type="file" id="doc-file" accept=".pdf" style="background:var(--bg);border:1px solid var(--border2);padding:10px;width:100%;"></div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="salvarDoc()">Salvar</button>
+          <button class="btn btn-outline" onclick="resetDoc()">Cancelar</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">Documentos</div></div>
+        <table><thead><tr><th>Nome</th><th>Categoria</th><th>Tamanho</th><th>Ações</th></tr></thead><tbody id="doc-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ADMINISTRAÇÃO -->
+    <div class="page" id="page-administracao">
+      <div class="page-header"><h1>Administração</h1><p>Dados exibidos na seção de contato</p></div>
+      <div class="form-section">
+        <div class="form-section-title">Síndico(a) e Subsíndico(a)</div>
+        <div class="frow">
+          <div class="fgroup"><label>Nome da Síndica</label><input type="text" id="cfg-sindica"></div>
+          <div class="fgroup"><label>Cargo</label><input type="text" id="cfg-sindica_sub"></div>
+        </div>
+        <div class="frow">
+          <div class="fgroup"><label>Nome do Subsíndico</label><input type="text" id="cfg-subsindico"></div>
+          <div class="fgroup"><label>Cargo</label><input type="text" id="cfg-subsindico_sub"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Horários</div>
+        <div class="frow">
+          <div class="fgroup"><label>Horário principal</label><input type="text" id="cfg-horario"></div>
+          <div class="fgroup"><label>Complemento</label><input type="text" id="cfg-horario_sub"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Administradora</div>
+        <div class="frow">
+          <div class="fgroup"><label>Nome da empresa</label><input type="text" id="cfg-empresa"></div>
+          <div class="fgroup"><label>Telefone</label><input type="text" id="cfg-empresa_tel"></div>
+        </div>
+        <div class="frow">
+          <div class="fgroup"><label>E-mail SAC</label><input type="text" id="cfg-empresa_email1"></div>
+          <div class="fgroup"><label>E-mail Suporte TI</label><input type="text" id="cfg-empresa_email2"></div>
+        </div>
+        <div class="fgroup"><label>Horário da administradora</label><input type="text" id="cfg-empresa_horario"></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-blue" onclick="salvarCfg()">Salvar Configurações</button></div>
+      <div class="form-section" style="margin-top:24px;">
+        <div class="form-section-title">Localização do Condomínio</div>
+        <div class="fgroup" style="margin-bottom:14px;">
+          <label>Endereço (texto exibido no site)</label>
+          <input type="text" id="cfg-mapa_endereco" placeholder="Ex: QI 25, Lote A — Guará II, Brasília/DF, CEP 71065-250">
+        </div>
+        <div class="fgroup">
+          <label>URL de incorporação do Google Maps</label>
+          <textarea id="cfg-mapa_embed" rows="3" placeholder="Cole aqui o código iframe completo do Google Maps ou só o link src=&quot;...&quot;" style="width:100%;background:var(--bg);border:1px solid var(--border2);padding:10px;font-size:12px;resize:vertical;"></textarea>
+          <small style="color:var(--dim);font-size:11px;margin-top:6px;display:block;">No Google Maps: Compartilhar → Incorporar um mapa → cole o código completo aqui</small>
+        </div>
+      </div>
+      <div class="form-section" style="margin-top:24px;">
+        <div class="form-section-title">Imagens do Site</div>
+        <div class="frow" style="align-items:flex-start;gap:20px;">
+          <div class="fgroup" style="flex:1;">
+            <label>Imagem do Hero (página inicial)</label>
+            <div class="img-cfg-preview" id="prev-hero" style="margin-bottom:8px;"></div>
+            <input type="file" accept="image/*" onchange="uploadImagem('imagem_hero',this)" style="background:var(--bg);border:1px solid var(--border2);padding:8px;width:100%;font-size:12px;">
+          </div>
+          <div class="fgroup" style="flex:1;">
+            <label>Imagem da seção Documentos</label>
+            <div class="img-cfg-preview" id="prev-docs" style="margin-bottom:8px;"></div>
+            <input type="file" accept="image/*" onchange="uploadImagem('imagem_docs',this)" style="background:var(--bg);border:1px solid var(--border2);padding:8px;width:100%;font-size:12px;">
+          </div>
+          <div class="fgroup" style="flex:1;">
+            <label>Fundo do Aviso em Destaque</label>
+            <div class="img-cfg-preview" id="prev-aviso" style="margin-bottom:8px;"></div>
+            <input type="file" accept="image/*" onchange="uploadImagem('imagem_aviso',this)" style="background:var(--bg);border:1px solid var(--border2);padding:8px;width:100%;font-size:12px;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USUÁRIOS -->
+    <div class="page" id="page-usuarios">
+      <div class="page-header"><h1>Usuários</h1><p>Gerencie o acesso ao painel</p></div>
+      <div class="form-section">
+        <div class="form-section-title">Novo Usuário</div>
+        <div class="frow3">
+          <div class="fgroup"><label>Nome</label><input type="text" id="usr-nome" placeholder="Nome completo"></div>
+          <div class="fgroup"><label>Login</label><input type="text" id="usr-login" placeholder="Ex: sindica"></div>
+          <div class="fgroup"><label>Senha</label><input type="password" id="usr-senha" placeholder="••••••••"></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-blue" onclick="criarUsuario()">Criar</button></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">Usuários cadastrados</div></div>
+        <table><thead><tr><th>Nome</th><th>Login</th><th>Ações</th></tr></thead><tbody id="usr-table"></tbody></table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Confirmar exclusão</h3>
+    <p id="confirm-msg">Tem certeza?</p>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-red" onclick="doConfirm()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── API ────────────────────────────────────────────────────────
+async function api(url, opts={}) {
+  const r = await fetch(url, { headers:{'Content-Type':'application/json'}, ...opts });
+  return r.json();
+}
+async function apiForm(url, formData, method='POST') {
+  const r = await fetch(url, { method, body: formData });
+  return r.json();
+}
+
+// ─── AUTH ────────────────────────────────────────────────────────
+let meData = null;
+async function checkAuth() {
+  const r = await fetch('/api/me');
+  if (r.ok) { meData = await r.json(); return true; }
+  return false;
+}
+async function doLogin() {
+  const login = document.getElementById('l-user').value.trim();
+  const senha = document.getElementById('l-pass').value;
+  const r = await api('/api/login', { method:'POST', body: JSON.stringify({login,senha}) });
+  if (r.ok) { meData = r; initApp(); }
+  else { document.getElementById('login-err').classList.add('show'); }
+}
+document.getElementById('l-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+async function doLogout() {
+  await api('/api/logout', { method:'POST' });
+  location.reload();
+}
+
+function initApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('sb-user').textContent = meData.nome;
+  loadDashboard();
+}
+
+// ─── NAVEGAÇÃO ───────────────────────────────────────────────────
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.textContent.toLowerCase().includes(page.slice(0,4))) n.classList.add('active'); });
+  const loaders = {dashboard:loadDashboard,avisos:loadAvisos,galeria:loadGaleria,documentos:loadDocs,administracao:loadCfg,usuarios:loadUsers};
+  if(loaders[page]) loaders[page]();
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────
+function fmtDate(d) {
+  if(!d) return '—';
+  try { return new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}); } catch { return d; }
+}
+function toast(msg,type='success') {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast '+type+' show';
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+let pendingDel=null;
+function confirmar(fn,msg) { pendingDel=fn; document.getElementById('confirm-msg').textContent=msg; document.getElementById('confirm-overlay').classList.add('open'); }
+function closeConfirm() { pendingDel=null; document.getElementById('confirm-overlay').classList.remove('open'); }
+function doConfirm() { if(pendingDel) pendingDel(); closeConfirm(); }
+
+// ─── DASHBOARD ───────────────────────────────────────────────────
+async function loadDashboard() {
+  const [avisos,docs,fotos,users] = await Promise.all([
+    api('/api/avisos'), api('/api/documentos'), api('/api/galeria'), api('/api/usuarios')
+  ]);
+  document.getElementById('d-avisos').textContent = avisos.length||0;
+  document.getElementById('d-docs').textContent = docs.length||0;
+  document.getElementById('d-fotos').textContent = fotos.length||0;
+  document.getElementById('d-users').textContent = users.length||0;
+  document.getElementById('dash-table').innerHTML = (avisos||[]).slice(0,5).map(a=>`
+    <tr><td>${a.titulo}</td><td><span class="badge ${a.urgente?'badge-red':'badge-blue'}">${a.badge}</span></td><td>${fmtDate(a.data)}</td></tr>`).join('');
+}
+
+// ─── AVISOS ──────────────────────────────────────────────────────
+async function loadAvisos() {
+  const avisos = await api('/api/avisos');
+  document.getElementById('av-table').innerHTML = (avisos||[]).map(a=>`
+    <tr>
+      <td>${a.titulo}</td>
+      <td><span class="badge ${a.urgente?'badge-red':'badge-blue'}">${a.badge}</span></td>
+      <td>${fmtDate(a.data)}</td>
+      <td>${a.destaque?'<span class="badge badge-green">Sim</span>':'—'}</td>
+      <td><div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" style="padding:5px 11px;font-size:10px;" onclick="editarAviso(${a.id})">Editar</button>
+        <button class="btn btn-red" onclick="confirmar(()=>deletarAviso(${a.id}),'Excluir o aviso?')">Excluir</button>
+      </div></td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:28px;">Nenhum aviso.</td></tr>';
+}
+
+async function salvarAviso() {
+  const id = document.getElementById('av-id').value;
+  const body = {
+    titulo: document.getElementById('av-titulo').value.trim(),
+    badge: document.getElementById('av-badge').value,
+    data: document.getElementById('av-data').value,
+    resumo: document.getElementById('av-resumo').value.trim(),
+    conteudo: document.getElementById('av-conteudo').value.trim(),
+    urgente: ['Votação em Aberto','Urgente'].includes(document.getElementById('av-badge').value),
+    destaque: document.getElementById('av-destaque').value === '1'
+  };
+  if(!body.titulo) { toast('Preencha o título','error'); return; }
+  const url = id ? `/api/avisos/${id}` : '/api/avisos';
+  const method = id ? 'PUT' : 'POST';
+  const r = await api(url, { method, body: JSON.stringify(body) });
+  if(r.ok) { toast('Aviso salvo!','success'); resetAviso(); loadAvisos(); loadDashboard(); }
+  else toast(r.erro||'Erro','error');
+}
+
+async function editarAviso(id) {
+  const avisos = await api('/api/avisos');
+  const a = avisos.find(x=>x.id===id); if(!a) return;
+  document.getElementById('av-id').value=a.id;
+  document.getElementById('av-titulo').value=a.titulo;
+  document.getElementById('av-badge').value=a.badge;
+  document.getElementById('av-data').value=a.data;
+  document.getElementById('av-resumo').value=a.resumo;
+  document.getElementById('av-conteudo').value=a.conteudo;
+  document.getElementById('av-destaque').value=a.destaque?'1':'0';
+  document.getElementById('av-form-title').textContent='Editando Aviso';
+  document.getElementById('av-titulo').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+async function deletarAviso(id) {
+  await api(`/api/avisos/${id}`, {method:'DELETE'});
+  toast('Excluído','success'); loadAvisos(); loadDashboard();
+}
+
+function resetAviso() {
+  ['av-id','av-titulo','av-data','av-resumo','av-conteudo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('av-badge').value='Avisos';
+  document.getElementById('av-destaque').value='0';
+  document.getElementById('av-form-title').textContent='Novo Aviso';
+}
+
+// ─── GALERIA ─────────────────────────────────────────────────────
+let filesParaUpload = [];
+
+function handleFiles(files) {
+  filesParaUpload = Array.from(files);
+  const area = document.getElementById('preview-area');
+  const grid = document.getElementById('preview-grid');
+  const count = document.getElementById('preview-count');
+  grid.innerHTML='';
+  if(!filesParaUpload.length) { area.style.display='none'; return; }
+  area.style.display='block';
+  count.textContent = `${filesParaUpload.length} foto(s) selecionada(s)`;
+  filesParaUpload.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const div = document.createElement('div');
+      div.style.cssText='aspect-ratio:4/3;overflow:hidden;border:1px solid var(--border);';
+      div.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+      grid.appendChild(div);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Drag & drop
+document.addEventListener('DOMContentLoaded', () => {
+  const dz = document.getElementById('drop-zone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+});
+
+async function uploadFotos() {
+  if(!filesParaUpload.length) { toast('Selecione ao menos uma foto','error'); return; }
+  const assunto = document.getElementById('gal-assunto').value.trim();
+  if(!assunto) { toast('Informe o nome do álbum','error'); return; }
+  const fd = new FormData();
+  filesParaUpload.forEach(f => fd.append('imagens', f));
+  fd.append('assunto', assunto);
+  fd.append('legenda', document.getElementById('gal-legenda').value.trim());
+  document.getElementById('upload-status').textContent = 'Enviando...';
+  const r = await apiForm('/api/galeria', fd);
+  document.getElementById('upload-status').textContent = '';
+  if(r.ok) {
+    toast(`${r.total} foto(s) adicionada(s)!`,'success');
+    filesParaUpload=[];
+    document.getElementById('preview-area').style.display='none';
+    document.getElementById('gal-assunto').value='';
+    document.getElementById('gal-legenda').value='';
+    document.getElementById('gal-file').value='';
+    loadGaleria(); loadDashboard();
+  } else toast(r.erro||'Erro no upload','error');
+}
+
+async function loadGaleria() {
+  const fotos = await api('/api/galeria');
+  const grid = document.getElementById('gal-grid');
+  if(!fotos?.length) { grid.innerHTML='<div class="loading">Nenhuma foto ainda.</div>'; return; }
+  // Agrupar por assunto
+  const albums = {};
+  fotos.forEach(f => {
+    const key = f.assunto || 'Sem álbum';
+    if(!albums[key]) albums[key] = [];
+    albums[key].push(f);
+  });
+  grid.innerHTML = Object.entries(albums).map(([nome, imgs]) => `
+    <div class="gal-album-admin">
+      <div class="gal-album-header" onclick="toggleAlbumAdmin(this)">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="/uploads/${imgs[0].arquivo}" style="width:48px;height:36px;object-fit:cover;border:1px solid var(--border);" onerror="this.src='https://via.placeholder.com/48x36?text=?'">
+          <span>${nome}</span>
+          <span style="font-size:11px;color:var(--muted);">${imgs.length} foto(s)</span>
+        </div>
+        <span class="gal-album-toggle">▼</span>
+      </div>
+      <div class="gal-album-fotos">
+        <div class="gal-grid-admin" style="margin-top:10px;">${imgs.map(f=>`
+          <div class="gal-item">
+            <img src="/uploads/${f.arquivo}" onerror="this.src='https://via.placeholder.com/300x200?text=Foto'">
+            <div class="gal-overlay"><button class="btn btn-red" onclick="confirmar(()=>deletarFoto(${f.id}),'Remover esta foto?')">Remover</button></div>
+            <div class="gal-caption">${f.legenda||nome}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleAlbumAdmin(header) {
+  const fotos = header.nextElementSibling;
+  const toggle = header.querySelector('.gal-album-toggle');
+  const open = fotos.style.display !== 'none';
+  fotos.style.display = open ? 'none' : '';
+  toggle.textContent = open ? '▶' : '▼';
+}
+
+async function deletarFoto(id) {
+  await api(`/api/galeria/${id}`, {method:'DELETE'});
+  toast('Foto removida','success'); loadGaleria(); loadDashboard();
+}
+
+// ─── DOCUMENTOS ──────────────────────────────────────────────────
+async function loadDocs() {
+  const docs = await api('/api/documentos');
+  document.getElementById('doc-table').innerHTML = (docs||[]).map(d=>`
+    <tr>
+      <td>${d.nome}</td>
+      <td><span class="badge badge-blue">${d.categoria}</span></td>
+      <td style="color:var(--dim)">${d.tamanho||'—'}</td>
+      <td><div style="display:flex;gap:8px;">
+        ${d.arquivo?`<a href="/uploads/${d.arquivo}" target="_blank" class="btn btn-outline" style="padding:5px 11px;font-size:10px;text-decoration:none;">Abrir</a>`:''}
+        <button class="btn btn-outline" style="padding:5px 11px;font-size:10px;" onclick="editarDoc(${d.id},'${d.nome.replace(/'/g,"\\'")}','${d.categoria}')">Editar</button>
+        <button class="btn btn-red" onclick="confirmar(()=>deletarDoc(${d.id}),'Excluir o documento?')">Excluir</button>
+      </div></td>
+    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--dim);padding:28px;">Nenhum documento.</td></tr>';
+}
+
+async function salvarDoc() {
+  const id = document.getElementById('doc-id').value;
+  const nome = document.getElementById('doc-nome').value.trim();
+  if(!nome) { toast('Preencha o nome','error'); return; }
+  const fd = new FormData();
+  fd.append('nome', nome);
+  fd.append('categoria', document.getElementById('doc-cat').value);
+  const file = document.getElementById('doc-file').files[0];
+  if(file) fd.append('arquivo', file);
+  const url = id ? `/api/documentos/${id}` : '/api/documentos';
+  const method = id ? 'PUT' : 'POST';
+  const r = await apiForm(url, fd, method);
+  if(r.ok) { toast('Documento salvo!','success'); resetDoc(); loadDocs(); }
+  else toast(r.erro||'Erro','error');
+}
+
+function editarDoc(id, nome, cat) {
+  document.getElementById('doc-id').value=id;
+  document.getElementById('doc-nome').value=nome;
+  document.getElementById('doc-cat').value=cat;
+  document.getElementById('doc-form-title').textContent='Editando Documento';
+  document.getElementById('doc-nome').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+async function deletarDoc(id) {
+  await api(`/api/documentos/${id}`, {method:'DELETE'});
+  toast('Excluído','success'); loadDocs(); loadDashboard();
+}
+
+function resetDoc() {
+  document.getElementById('doc-id').value='';
+  document.getElementById('doc-nome').value='';
+  document.getElementById('doc-file').value='';
+  document.getElementById('doc-form-title').textContent='Novo Documento';
+}
+
+// ─── CONFIGURAÇÕES ───────────────────────────────────────────────
+async function loadCfg() {
+  const cfg = await api('/api/configuracoes');
+  Object.keys(cfg).forEach(k => {
+    const el = document.getElementById('cfg-'+k);
+    if(el) el.value = cfg[k]||'';
+  });
+  // Previews das imagens
+  const mapa = { imagem_hero:'prev-hero', imagem_docs:'prev-docs', imagem_aviso:'prev-aviso' };
+  Object.entries(mapa).forEach(([campo, id]) => {
+    const div = document.getElementById(id);
+    if(!div) return;
+    if(cfg[campo]) div.innerHTML = `<img src="/uploads/${cfg[campo]}" alt="">`;
+    else div.textContent = 'Nenhuma imagem definida';
+  });
+}
+
+async function uploadImagem(campo, input) {
+  if(!input.files?.length) return;
+  const fd = new FormData();
+  fd.append('imagem', input.files[0]);
+  fd.append('campo', campo);
+  const r = await apiForm('/api/configuracoes/imagem', fd);
+  if(r.ok) {
+    toast('Imagem atualizada!','success');
+    loadCfg();
+  } else toast(r.erro||'Erro no upload','error');
+  input.value='';
+}
+
+async function salvarCfg() {
+  const campos = ['sindica','sindica_sub','subsindico','subsindico_sub','horario','horario_sub','empresa','empresa_tel','empresa_email1','empresa_email2','empresa_horario','mapa_endereco','mapa_embed'];
+  const body = {};
+  campos.forEach(c => { const el=document.getElementById('cfg-'+c); if(el) body[c]=el.value.trim(); });
+  const r = await api('/api/configuracoes', {method:'POST', body:JSON.stringify(body)});
+  if(r.ok) toast('Configurações salvas!','success');
+  else toast('Erro ao salvar','error');
+}
+
+// ─── USUÁRIOS ────────────────────────────────────────────────────
+async function loadUsers() {
+  const users = await api('/api/usuarios');
+  document.getElementById('usr-table').innerHTML = (users||[]).map(u=>`
+    <tr>
+      <td>${u.nome}</td>
+      <td><code style="background:var(--bg);padding:3px 7px;font-size:12px;">${u.login}</code></td>
+      <td>${u.id===meData?.id?'<span style="font-size:11px;color:var(--dim)">Você</span>':`<button class="btn btn-red" onclick="confirmar(()=>deletarUser(${u.id}),'Excluir o usuário ${u.nome}?')">Excluir</button>`}</td>
+    </tr>`).join('');
+}
+
+async function criarUsuario() {
+  const nome=document.getElementById('usr-nome').value.trim();
+  const login=document.getElementById('usr-login').value.trim();
+  const senha=document.getElementById('usr-senha').value;
+  if(!nome||!login||!senha) { toast('Preencha todos os campos','error'); return; }
+  const r = await api('/api/usuarios', {method:'POST', body:JSON.stringify({nome,login,senha})});
+  if(r.ok) { toast('Usuário criado!','success'); ['usr-nome','usr-login','usr-senha'].forEach(id=>document.getElementById(id).value=''); loadUsers(); loadDashboard(); }
+  else toast(r.erro||'Erro','error');
+}
+
+async function deletarUser(id) {
+  await api(`/api/usuarios/${id}`, {method:'DELETE'});
+  toast('Excluído','success'); loadUsers(); loadDashboard();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────
+(async () => {
+  if(await checkAuth()) initApp();
+})();
+</script>
+</body>
+</html>
